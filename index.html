@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Software Architecture — Online Exam Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0f1117;--ink2:#3d4354;--ink3:#6b7280;
+  --bg:#f0f4f8;--surface:#ffffff;--border:#e2e5ed;
+  --blue:#2563eb;--blue-light:#eff6ff;--blue-border:#bfdbfe;
+  --green:#16a34a;--green-light:#f0fdf4;--green-border:#bbf7d0;
+  --red:#dc2626;--red-light:#fef2f2;--red-border:#fecaca;
+  --amber:#d97706;--amber-light:#fffbeb;--amber-border:#fde68a;
+  --radius:10px;--radius-lg:16px;
+}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+#app{max-width:920px;margin:0 auto;padding:32px 20px}
+
+/* LANDING */
+#landing{text-align:center;padding:48px 0 32px}
+.logo-wrap{margin-bottom:28px}
+.logo-badge{display:inline-flex;align-items:center;gap:10px;background:var(--blue);color:white;border-radius:14px;padding:10px 22px;font-size:14px;font-weight:600;letter-spacing:.04em}
+#landing h1{font-size:clamp(32px,5vw,48px);font-weight:700;line-height:1.1;margin-bottom:14px;color:var(--ink)}
+#landing h1 span{color:var(--blue)}
+#landing .sub{font-size:17px;color:var(--ink3);margin-bottom:40px;max-width:560px;margin-left:auto;margin-right:auto;line-height:1.6}
+.paper-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-bottom:36px;text-align:left}
+.paper-card{background:var(--surface);border:2px solid var(--border);border-radius:var(--radius-lg);padding:24px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.paper-card:hover{border-color:var(--blue);transform:translateY(-3px);box-shadow:0 8px 24px rgba(37,99,235,.12)}
+.paper-card.selected{border-color:var(--blue);background:var(--blue-light)}
+.paper-card .num-badge{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;margin-bottom:14px}
+.paper-card h3{font-size:17px;font-weight:700;margin-bottom:8px}
+.paper-card p{font-size:13px;color:var(--ink3);line-height:1.55}
+.paper-card .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.chip{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:600}
+.check-icon{position:absolute;top:14px;right:14px;width:26px;height:26px;background:var(--blue);border-radius:50%;display:none;align-items:center;justify-content:center;color:white;font-size:13px;font-weight:700}
+.paper-card.selected .check-icon{display:flex}
+.start-btn{display:inline-flex;align-items:center;gap:10px;background:var(--blue);color:white;border:none;border-radius:var(--radius);padding:16px 42px;font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700;cursor:pointer;transition:all .2s;box-shadow:0 4px 14px rgba(37,99,235,.3)}
+.start-btn:hover{background:#1d4ed8;transform:translateY(-1px)}
+.start-btn:disabled{background:#93c5fd;cursor:not-allowed;box-shadow:none;transform:none}
+.info-row{display:flex;justify-content:center;gap:28px;margin-top:24px;font-size:13px;color:var(--ink3)}
+.info-row span{display:flex;align-items:center;gap:6px}
+
+/* EXAM */
+#exam-view{display:none}
+.exam-header{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 22px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;position:sticky;top:16px;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.exam-info h2{font-size:15px;font-weight:700;color:var(--ink)}
+.exam-info p{font-size:12px;color:var(--ink3);margin-top:2px}
+.exam-right{display:flex;align-items:center;gap:16px}
+.timer-box{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:600;padding:8px 16px;border-radius:10px;border:2px solid;min-width:110px;text-align:center}
+.timer-ok{color:var(--green);background:var(--green-light);border-color:var(--green-border)}
+.timer-warn{color:var(--amber);background:var(--amber-light);border-color:var(--amber-border)}
+.timer-low{color:var(--red);background:var(--red-light);border-color:var(--red-border)}
+.prog-wrap{text-align:right}
+.prog-bar-outer{width:140px;height:7px;background:var(--border);border-radius:4px;margin-bottom:4px}
+.prog-bar-inner{height:7px;background:var(--blue);border-radius:4px;transition:width .3s}
+.prog-text{font-size:12px;color:var(--ink3)}
+
+.section-header{background:linear-gradient(135deg,var(--ink) 0%,#2d3748 100%);color:white;border-radius:var(--radius);padding:16px 22px;margin:28px 0 14px;display:flex;justify-content:space-between;align-items:center}
+.section-header h2{font-size:16px;font-weight:700}
+.section-header .pts{font-size:13px;background:rgba(255,255,255,.15);padding:4px 12px;border-radius:20px}
+
+.q-block{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:20px 22px;margin-bottom:12px;transition:border-color .2s}
+.q-block.answered{border-color:#bbf7d0}
+.q-num{font-size:11px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px}
+.q-text{font-size:15px;line-height:1.6;margin-bottom:16px;font-weight:500;color:var(--ink)}
+.tf-row{display:flex;gap:12px}
+.tf-btn{flex:1;padding:12px;border:2px solid var(--border);border-radius:9px;background:none;font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all .15s;color:var(--ink3)}
+.tf-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-light)}
+.tf-sel-T{background:#f0fdf4!important;border-color:#16a34a!important;color:#16a34a!important}
+.tf-sel-F{background:#fef2f2!important;border-color:#dc2626!important;color:#dc2626!important}
+.mc-opt{display:flex;align-items:flex-start;gap:12px;padding:11px 14px;border:2px solid var(--border);border-radius:9px;margin-bottom:8px;cursor:pointer;transition:all .15s}
+.mc-opt:hover{border-color:var(--blue-border);background:var(--blue-light)}
+.mc-opt.sel{border-color:var(--blue);background:var(--blue-light)}
+.mc-ltr{width:28px;height:28px;border-radius:8px;background:var(--bg);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;margin-top:1px;transition:all .15s}
+.mc-opt.sel .mc-ltr{background:var(--blue);color:white;border-color:var(--blue)}
+.mc-text{font-size:14px;line-height:1.5;color:var(--ink2);padding-top:3px}
+.fill-inp{width:100%;border:2px solid var(--border);border-radius:9px;padding:11px 15px;font-family:'Space Grotesk',sans-serif;font-size:14px;color:var(--ink);background:white;outline:none;transition:border .15s}
+.fill-inp:focus{border-color:var(--blue)}
+.qa-area{width:100%;border:2px solid var(--border);border-radius:9px;padding:13px 15px;font-family:'Space Grotesk',sans-serif;font-size:14px;color:var(--ink);background:white;outline:none;resize:vertical;min-height:130px;line-height:1.6;transition:border .15s}
+.qa-area:focus{border-color:var(--blue)}
+.code-area{width:100%;border:2px solid var(--border);border-radius:9px;padding:13px 15px;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ink);background:#fafbfc;outline:none;resize:vertical;min-height:200px;line-height:1.7;transition:border .15s}
+.code-area:focus{border-color:var(--blue);background:white}
+.task-note{background:var(--blue-light);border:1px solid var(--blue-border);border-radius:8px;padding:10px 14px;font-size:13px;color:#1e40af;margin-bottom:12px;line-height:1.5}
+
+.submit-area{margin:36px 0;text-align:center}
+.submit-btn{display:inline-flex;align-items:center;gap:10px;background:var(--green);color:white;border:none;border-radius:var(--radius);padding:16px 48px;font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700;cursor:pointer;transition:all .2s;box-shadow:0 4px 14px rgba(22,163,74,.3)}
+.submit-btn:hover{background:#15803d}
+.submit-note{font-size:12px;color:var(--ink3);margin-top:10px}
+
+/* RESULTS */
+#results-view{display:none}
+.result-top{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius-lg);padding:36px;text-align:center;margin-bottom:24px}
+.score-ring{width:130px;height:130px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 20px;border:5px solid var(--blue)}
+.score-big{font-size:36px;font-weight:800;color:var(--blue);line-height:1}
+.score-den{font-size:15px;color:var(--ink3);margin-top:2px}
+.grade-pill{display:inline-block;border-radius:24px;padding:7px 22px;font-size:15px;font-weight:700;margin-bottom:12px}
+.result-top h2{font-size:24px;font-weight:800;margin-bottom:8px}
+.result-top p{color:var(--ink3);font-size:15px;margin-bottom:24px}
+.sec-scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:24px}
+.sec-sc{background:var(--bg);border-radius:10px;padding:16px;text-align:center}
+.sec-sc-n{font-size:22px;font-weight:800;color:var(--blue)}
+.sec-sc-l{font-size:12px;color:var(--ink3);margin-top:4px}
+.try-btn{background:var(--blue);color:white;border:none;border-radius:var(--radius);padding:14px 36px;font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;cursor:pointer;transition:all .2s}
+.try-btn:hover{background:#1d4ed8}
+
+.ans-section{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius-lg);padding:24px}
+.ans-section h3{font-size:18px;font-weight:800;margin-bottom:22px;padding-bottom:14px;border-bottom:2px solid var(--border)}
+.ans-sec-title{font-size:14px;font-weight:700;color:var(--ink);margin:22px 0 10px;padding:10px 14px;background:var(--bg);border-radius:8px;border-left:4px solid var(--blue)}
+.ans-item{padding:14px 0;border-bottom:1px solid #f1f5f9}
+.ans-item:last-child{border-bottom:none}
+.ans-q-text{font-size:13px;font-weight:500;color:var(--ink2);margin-bottom:6px;line-height:1.5}
+.ans-correct{font-size:13px;color:var(--green);font-weight:700;display:flex;align-items:center;gap:5px}
+.ans-wrong{font-size:13px;color:var(--red);font-weight:700;display:flex;align-items:center;gap:5px}
+.ans-given{font-size:12px;color:var(--ink3);margin-top:3px}
+.ans-key{font-size:12px;color:var(--green);font-weight:600;margin-top:3px}
+.ans-exp{font-size:13px;color:var(--ink2);margin-top:8px;padding:10px 14px;background:#f8fafc;border-radius:8px;line-height:1.6;border-left:3px solid var(--blue-border)}
+.ans-full{font-size:13px;color:var(--ink2);margin-top:8px;padding:10px 14px;background:#f8fafc;border-radius:8px;line-height:1.6;white-space:pre-wrap;font-family:'JetBrains Mono',monospace;border-left:3px solid var(--green-border)}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- LANDING -->
+<div id="landing">
+  <div class="logo-wrap">
+    <div class="logo-badge">&#127891; Software Architecture Exam Portal</div>
+  </div>
+  <h1>Practice <span>Online Exam</span></h1>
+  <p class="sub">Test your knowledge of CQRS, DDD, Hexagonal Architecture, Liquibase, EDA, Event Sourcing &amp; Micro-Frontend. Get instant scores and full answer explanations.</p>
+  <div class="paper-grid" id="paper-grid"></div>
+  <button class="start-btn" id="start-btn" disabled onclick="startExam()">&#9654; Select a paper to begin</button>
+  <div class="info-row">
+    <span>&#9200; 2h 30min time limit</span>
+    <span>&#128196; 65 points total</span>
+    <span>&#9989; Instant scoring</span>
+    <span>&#128218; Full answer key</span>
+  </div>
+</div>
+
+<!-- EXAM VIEW -->
+<div id="exam-view">
+  <div class="exam-header">
+    <div class="exam-info">
+      <h2 id="exam-hdr-title">Exam</h2>
+      <p id="exam-hdr-sub">65 points &bull; 5 sections</p>
+    </div>
+    <div class="exam-right">
+      <div class="prog-wrap">
+        <div class="prog-bar-outer"><div class="prog-bar-inner" id="prog-bar" style="width:0%"></div></div>
+        <div class="prog-text" id="prog-text">0 answered</div>
+      </div>
+      <div class="timer-box timer-ok" id="timer">2:30:00</div>
+    </div>
+  </div>
+  <div id="q-wrap"></div>
+  <div class="submit-area">
+    <button class="submit-btn" onclick="submitExam()">&#10003; Submit &amp; See Answers</button>
+    <div class="submit-note">Q&amp;A and Exercise answers will be shown for self-review</div>
+  </div>
+</div>
+
+<!-- RESULTS VIEW -->
+<div id="results-view">
+  <div class="result-top">
+    <div class="score-ring">
+      <div class="score-big" id="r-score">--</div>
+      <div class="score-den">/ 65 pts</div>
+    </div>
+    <div class="grade-pill" id="r-grade"></div>
+    <h2 id="r-title"></h2>
+    <p id="r-msg"></p>
+    <div class="sec-scores" id="r-sec-scores"></div>
+    <button class="try-btn" onclick="restart()">&#8635; Try Another Paper</button>
+  </div>
+  <div class="ans-section">
+    <h3>&#128218; Full Answer Key &amp; Explanations</h3>
+    <div id="ans-list"></div>
+  </div>
+</div>
+
+</div><!-- #app -->
+
+<script>
+const PAPERS = [
+{
+  id:1,title:"Paper 1",color:"#2563eb",bg:"#eff6ff",
+  desc:"Core concepts: CQRS basics, Event Sourcing, Axon annotations, DDD fundamentals, Micro-Frontend basics.",
+  sections:[
+    {name:"Part I — True / False",pts:5,type:"tf",questions:[
+      {q:"CQRS stands for Command Query Responsibility Segregation, which separates read and write models.",ans:"T",exp:"CQRS = Command Query Responsibility Segregation. Commands change state; Queries read state — using separate models for each."},
+      {q:"In Event Sourcing, the current state of an entity is stored directly in the database as a mutable record.",ans:"F",exp:"False. In Event Sourcing, state is derived by replaying a sequence of immutable events — not stored as a single mutable row."},
+      {q:"Hexagonal Architecture is also known as Ports and Adapters Architecture.",ans:"T",exp:"True. Alistair Cockburn coined both names. Ports = interfaces; Adapters = implementations connecting external systems."},
+      {q:"Liquibase uses changelog files to track and apply incremental database schema changes.",ans:"T",exp:"True. Liquibase reads changelog files (XML/YAML/SQL) and tracks applied changesets in the DATABASECHANGELOG table."},
+      {q:"In a Micro-Frontend architecture, each team deploys its frontend independently of other teams.",ans:"T",exp:"True. Independent deployability is the core benefit of Micro-Frontends — teams own their slice end-to-end."}
+    ]},
+    {name:"Part II — Fill in the Blanks",pts:10,type:"fill",questions:[
+      {q:"In DDD, a ________ is a cluster of domain objects treated as a single unit with a root entity.",ans:"Aggregate",exp:"An Aggregate is a cluster of associated domain objects (Entities + Value Objects) treated as one unit. Access is via the Aggregate Root."},
+      {q:"The pattern that stores state as a sequence of immutable events rather than current state is called ________.",ans:"Event Sourcing",exp:"Event Sourcing stores every state change as an immutable event. Current state = replay of all past events."},
+      {q:"In Hexagonal Architecture, external systems interact with the application through ________ (interfaces).",ans:"Ports",exp:"Ports are interfaces that define how the outside world talks to the application (input ports) or how the app talks out (output ports)."},
+      {q:"The Axon Framework annotation used to mark a method as a command handler is ________.",ans:"@CommandHandler",exp:"@CommandHandler marks a method (or constructor) that handles a specific command type in Axon Framework."},
+      {q:"In EDA, the component that listens and reacts to events is called an ________.",ans:"Event Handler",exp:"An Event Handler (or Event Consumer) subscribes to events and reacts to them — often updating projections or triggering side effects."},
+      {q:"A ________ in CQRS is a request to change the state of the system.",ans:"Command",exp:"A Command is an imperative message (e.g., PlaceOrderCommand) that requests a state change. It can be accepted or rejected."},
+      {q:"Liquibase changelog files can be written in XML, YAML, JSON, or ________ format.",ans:"SQL",exp:"Liquibase supports XML, YAML, JSON, and plain SQL as changelog formats."},
+      {q:"In DDD, a ________ defines the boundary within which a specific domain model applies.",ans:"Bounded Context",exp:"A Bounded Context is an explicit boundary where a domain model is defined and consistent. Different contexts may use the same term with different meanings."},
+      {q:"The Micro-Frontend technique that loads remote modules at runtime via Webpack is called ________.",ans:"Module Federation",exp:"Module Federation (Webpack 5) allows one app to dynamically load modules from another at runtime without shared build pipelines."},
+      {q:"In Axon, replaying all past events to rebuild the current state of an Aggregate is called an ________.",ans:"Event Replay",exp:"Event Replay rebuilds aggregate state or projections by re-processing all stored events from the event store."}
+    ]},
+    {name:"Part III — Multiple Choice",pts:10,type:"mc",questions:[
+      {q:"Which BEST describes the main benefit of CQRS?",opts:["It reduces the number of database tables required","It separates read and write concerns allowing independent scaling","It eliminates the need for an event bus","It replaces REST APIs with GraphQL"],ans:1,exp:"CQRS separates the write model (commands) from the read model (queries), allowing each to be scaled, optimized, and evolved independently."},
+      {q:"In Axon Framework, which annotation marks an Aggregate's constructor to handle the initial command?",opts:["@CommandHandler","@EventSourcingHandler","@AggregateIdentifier","@QueryHandler"],ans:0,exp:"@CommandHandler on the aggregate constructor handles the creation command. Axon routes the command and creates the aggregate."},
+      {q:"What is the role of a Domain Event in DDD?",opts:["It stores the current state to a relational table","It represents a query request to retrieve data","It records something significant that happened in the domain","It acts as a database migration script"],ans:2,exp:"A Domain Event is an immutable record of something that happened: OrderPlaced, PaymentProcessed. It's past tense and fact."},
+      {q:"Which architecture is also known as 'Ports and Adapters'?",opts:["Layered Architecture","Microservices Architecture","Hexagonal Architecture","Event-Driven Architecture"],ans:2,exp:"Hexagonal Architecture (coined by Alistair Cockburn) is also called Ports and Adapters — business logic at center, connected via ports/adapters."},
+      {q:"What does Liquibase use to track which changes have been applied?",opts:["A liquibase.properties file","The DATABASECHANGELOG table","A Git commit hash","The schema_version column"],ans:1,exp:"Liquibase creates and maintains a DATABASECHANGELOG table that records every applied changeset with its id, author, and filename."},
+      {q:"In Event Sourcing, rebuilding aggregate state from stored events is called:",opts:["Snapshotting","Saga processing","Replaying","Projection mapping"],ans:2,exp:"Replaying means processing all past events in order to reconstruct the current state of an aggregate. Snapshotting optimizes this."},
+      {q:"Which is TRUE about Micro-Frontends?",opts:["All teams must use the same JavaScript framework","There is only one deployment pipeline","Each micro-frontend can be developed and deployed independently","Micro-frontends cannot communicate with each other"],ans:2,exp:"Independent deployability is the key principle. Each team owns their micro-frontend and deploys it on their own schedule."},
+      {q:"In EDA, which pattern delivers events to ALL subscribers interested in a topic?",opts:["Point-to-Point","Request-Reply","Publish-Subscribe","Round-Robin"],ans:2,exp:"Publish-Subscribe (Pub/Sub) delivers events to all registered subscribers. Point-to-Point delivers to exactly one consumer."},
+      {q:"In DDD, a Value Object differs from an Entity because:",opts:["A Value Object has its own lifecycle and unique ID","A Value Object is defined by its attributes and has no identity","A Value Object can only be used in the infrastructure layer","A Value Object maps directly to a database table"],ans:1,exp:"Value Objects have no identity — they are equal if their attributes are equal (e.g., Money(100, USD)). Entities are identified by ID."},
+      {q:"Which Axon annotation rebuilds a projection or read model from events?",opts:["@CommandHandler","@AggregateIdentifier","@EventHandler (in a @ProcessingGroup)","@QueryHandler"],ans:2,exp:"@EventHandler in a @ProcessingGroup processes events to build/update projections (read models). @QueryHandler serves query results."},
+      {q:"Which is a key benefit of Event Sourcing?",opts:["It reduces complexity by eliminating events","It provides a full audit trail of all state changes","It stores current state only","It forces all services to share one database"],ans:1,exp:"Full audit trail is the standout benefit — every state change is recorded as an event, enabling time-travel debugging and compliance."},
+      {q:"In Hexagonal Architecture, what is a 'Driving Adapter'?",opts:["An adapter that calls the application's input ports (e.g., REST Controller)","An adapter the application calls to reach external systems","A domain service that manages business rules","A database migration adapter"],ans:0,exp:"Driving (Primary) Adapters initiate interaction — REST controllers, CLI, tests. They call the application through input ports."},
+      {q:"Which is NOT a valid Liquibase changelog format?",opts:["XML","YAML","JSON","TOML"],ans:3,exp:"Liquibase supports XML, YAML, JSON, and SQL. TOML is not a supported format."},
+      {q:"In CQRS, a Query returns:",opts:["A command response that modifies state","Data without changing application state","An event to be published on the event bus","An aggregate snapshot"],ans:1,exp:"Queries are read-only — they return data and must never change application state (Command-Query Separation principle)."},
+      {q:"Which integration technique for Micro-Frontends allows dynamic loading of separately deployed modules at runtime?",opts:["iFrame embedding","Module Federation (Webpack 5)","Server-side includes (SSI)","npm package sharing"],ans:1,exp:"Module Federation allows Webpack 5 apps to dynamically load remote modules at runtime from separately deployed URLs."},
+      {q:"In Axon Framework, what does @AggregateIdentifier annotate?",opts:["The event store configuration","The field that uniquely identifies an Aggregate instance","The query handler method","The saga compensating transaction"],ans:1,exp:"@AggregateIdentifier marks the field that is the unique ID of an aggregate. Axon uses it to route commands and load aggregates."},
+      {q:"Which DDD concept enforces consistency rules within an Aggregate?",opts:["Repository","Domain Event","Aggregate Root","Anti-Corruption Layer"],ans:2,exp:"The Aggregate Root is the entry point and guardian of consistency. All invariants within the aggregate boundary are enforced through it."},
+      {q:"Which statement about Sagas in EDA/Axon is CORRECT?",opts:["A Saga handles long-running business processes coordinating multiple aggregates","A Saga is used only for read model projections","A Saga replaces the event store entirely","A Saga cannot send commands, only emit events"],ans:0,exp:"A Saga manages long-running, multi-step business processes that span multiple aggregates or services, using events and commands."},
+      {q:"What is the primary advantage of Hexagonal Architecture?",opts:["It couples business logic tightly to the framework","Business logic is independent and testable without infrastructure","It requires a single adapter for all external systems","It eliminates the need for a domain model"],ans:1,exp:"The domain/business logic has zero dependency on frameworks, databases, or external systems — it can be tested with pure unit tests."},
+      {q:"In Micro-Frontend, which approach runs each app as an independent web component?",opts:["Build-time integration via npm","Runtime integration via Web Components / Custom Elements","Compile-time integration via monorepo","Database-level integration"],ans:1,exp:"Web Components / Custom Elements allow each micro-frontend to expose itself as a standard HTML element usable by any framework."}
+    ]},
+    {name:"Part IV — Q&A",pts:20,type:"qa",questions:[
+      {q:"What is CQRS? Explain its main benefits and when you would choose to apply it in a system.",ans:"CQRS (Command Query Responsibility Segregation) separates the write model (Commands) from the read model (Queries) into distinct paths.\n\nBenefits:\n1. Independent scaling — read-heavy systems can scale the query side independently\n2. Optimized read models — denormalized views per use case\n3. Separation of concerns — write side focuses on business rules; read side on performance\n4. Pairs well with Event Sourcing\n\nUse when: read/write load is asymmetric, complex domain, multiple read models needed, or scaling is critical."},
+      {q:"What is EDA and Event Sourcing? Describe the benefits of each in a microservices system.",ans:"EDA (Event-Driven Architecture): Services communicate via events rather than direct calls, creating loose coupling.\nBenefits: decoupled services, asynchronous processing, easy to add new consumers without changing producers, resilience.\n\nEvent Sourcing: State is derived from replaying a sequence of immutable events rather than stored as a single mutable record.\nBenefits: full audit trail, time-travel debugging, ability to rebuild projections, natural fit with CQRS, event replay for new features."},
+      {q:"What is DDD? Define: Bounded Context, Aggregate, Value Object, and Domain Event.",ans:"DDD (Domain-Driven Design) aligns software design with business domain complexity through shared language and strategic patterns.\n\nBounded Context: Explicit boundary where a domain model is defined and consistent.\nAggregate: Cluster of domain objects treated as one unit, accessed via Aggregate Root. Enforces consistency invariants.\nValue Object: Immutable object defined by its attributes, no identity (e.g., Money, Address).\nDomain Event: Immutable record of something that happened in the domain (e.g., OrderPlaced)."},
+      {q:"What is a Micro-Frontend? Describe TWO integration approaches and the benefits of this architecture.",ans:"Micro-Frontend extends microservices principles to the frontend — the UI is decomposed into independently deliverable features owned by different teams.\n\nIntegration approaches:\n1. Module Federation (Webpack 5): Host app loads remote modules at runtime. Best performance and framework flexibility.\n2. Web Components: Each MFE exposes a Custom Element. Framework-agnostic, native browser support.\n3. iFrame: Maximum isolation, but limited communication and poor UX.\n\nBenefits: Independent deployability, team autonomy, technology diversity, incremental upgrades, scalable frontend development."}
+    ]},
+    {name:"Part V — Exercise (Axon)",pts:20,type:"exercise",questions:[
+      {q:"Task 1 (6 pts): Define PlaceOrderCommand(orderId, customerId, totalAmount) and OrderPlacedEvent with the same fields.",ans:`// Command
+@Data
+public class PlaceOrderCommand {
+    @TargetAggregateIdentifier
+    private final String orderId;
+    private final String customerId;
+    private final Double totalAmount;
+}
+
+// Event
+@Data
+public class OrderPlacedEvent {
+    private final String orderId;
+    private final String customerId;
+    private final Double totalAmount;
+}`},
+      {q:"Task 2 (7 pts): Implement OrderAggregate with @AggregateIdentifier, @CommandHandler constructor for PlaceOrderCommand, and @EventSourcingHandler for OrderPlacedEvent.",ans:`@Aggregate
+public class OrderAggregate {
+    @AggregateIdentifier
+    private String orderId;
+    private String customerId;
+    private Double totalAmount;
+
+    @CommandHandler
+    public OrderAggregate(PlaceOrderCommand cmd) {
+        AggregateLifecycle.apply(new OrderPlacedEvent(
+            cmd.getOrderId(), cmd.getCustomerId(), cmd.getTotalAmount()));
+    }
+
+    @EventSourcingHandler
+    public void on(OrderPlacedEvent event) {
+        this.orderId = event.getOrderId();
+        this.customerId = event.getCustomerId();
+        this.totalAmount = event.getTotalAmount();
+    }
+
+    protected OrderAggregate() {}
+}`},
+      {q:"Task 3 (4 pts): Create OrderProjection with @EventHandler for OrderPlacedEvent and @QueryHandler for FindOrderQuery.",ans:`@Component
+@ProcessingGroup("order-projection")
+public class OrderProjection {
+    private final Map<String, OrderPlacedEvent> orders = new HashMap<>();
+
+    @EventHandler
+    public void on(OrderPlacedEvent event) {
+        orders.put(event.getOrderId(), event);
+    }
+
+    @QueryHandler
+    public OrderPlacedEvent handle(FindOrderQuery query) {
+        return orders.get(query.getOrderId());
+    }
+}
+
+public class FindOrderQuery {
+    private final String orderId;
+}`},
+      {q:"Task 4 (3 pts): Describe the complete CQRS + Event Sourcing flow: CommandBus → Aggregate → EventStore → EventBus → Projection → QueryBus.",ans:"Complete Axon CQRS + Event Sourcing Flow:\n\n1. Client sends PlaceOrderCommand via CommandGateway\n2. CommandBus routes to OrderAggregate @CommandHandler\n3. Aggregate validates and calls AggregateLifecycle.apply(OrderPlacedEvent)\n4. Axon persists event to EventStore (append-only)\n5. EventBus publishes event to all subscribers\n6. OrderProjection @EventHandler receives event, updates read model\n7. Client sends FindOrderQuery via QueryGateway\n8. QueryBus routes to OrderProjection @QueryHandler\n9. Handler returns denormalized read model data to client"}
+    ]}
+  ]
+},
+{
+  id:2,title:"Paper 2",color:"#c00000",bg:"#fff0f0",
+  desc:"Advanced: Anti-Corruption Layer, Sagas, Driven Adapters, Outbox Pattern, Snapshots. Bank Account exercise.",
+  sections:[
+    {name:"Part I — True / False",pts:5,type:"tf",questions:[
+      {q:"In Hexagonal Architecture, the Domain layer is allowed to directly import framework-specific annotations like @RestController.",ans:"F",exp:"False. The Domain layer must be completely independent of frameworks. @RestController belongs in the adapter (infrastructure) layer."},
+      {q:"Axon Framework's Saga is used to manage long-running, multi-step business processes.",ans:"T",exp:"True. A Saga in Axon manages long-running processes that coordinate multiple aggregates through events and commands."},
+      {q:"In CQRS, the Command side and Query side must always share the same database.",ans:"F",exp:"False. A key benefit of CQRS is that command and query sides can use completely different databases optimized for their respective purposes."},
+      {q:"Liquibase supports rolling back changesets using the rollback tag or command.",ans:"T",exp:"True. Liquibase supports rollback via rollback tags in changesets or the liquibase rollback command targeting a tag or count."},
+      {q:"In Micro-Frontend, Module Federation is a runtime integration technique introduced in Webpack 5.",ans:"T",exp:"True. Module Federation was introduced in Webpack 5 and enables apps to dynamically load remote modules at runtime."}
+    ]},
+    {name:"Part II — Fill in the Blanks",pts:10,type:"fill",questions:[
+      {q:"A ________ in Axon Framework coordinates multiple aggregates in a long-running business process.",ans:"Saga",exp:"A Saga is a stateful component in Axon that manages long-running transactions. It listens to events and dispatches commands to coordinate."},
+      {q:"The DDD pattern that prevents the internal domain model from being corrupted by external systems is the ________.",ans:"Anti-Corruption Layer",exp:"The ACL translates between an external model and the internal domain model, protecting domain integrity from foreign concepts."},
+      {q:"In Hexagonal Architecture, an ________ port is an interface called by the application to reach external systems.",ans:"Output",exp:"Output (Driven/Secondary) Ports are interfaces the application calls to interact with external systems like databases, message brokers, APIs."},
+      {q:"Liquibase identifies each changeset using a combination of ________ and ________.",ans:"id and author",exp:"Every Liquibase changeset is uniquely identified by the combination of: id + author + filename. All three must be unique together."},
+      {q:"In Event Sourcing, a ________ is used to avoid replaying all events from the beginning.",ans:"Snapshot",exp:"A Snapshot stores the aggregate state at a specific version, so on next load, Axon loads the snapshot + only newer events."},
+      {q:"The Axon annotation that marks a class as an event-sourced aggregate is ________.",ans:"@Aggregate",exp:"@Aggregate marks a class as an Axon Aggregate. Combined with event sourcing, it manages state via @EventSourcingHandler methods."},
+      {q:"In EDA, the ________ pattern ensures an event is processed by only one consumer in a competing group.",ans:"Competing Consumers",exp:"The Competing Consumers pattern distributes events among a group of consumers where only one processes each event."},
+      {q:"In DDD, ________ are objects that only exist in the context of their Aggregate Root.",ans:"Child Entities",exp:"Entities inside an aggregate don't exist independently — they are owned by and accessed through the Aggregate Root."},
+      {q:"The Micro-Frontend composition technique that assembles frontends on the server before sending HTML is called ________.",ans:"Server-Side Composition",exp:"Server-Side Composition assembles multiple micro-frontend fragments on the server before delivering the final HTML to the browser."},
+      {q:"In CQRS, the component that listens to events and updates the read model is called a ________.",ans:"Projection",exp:"A Projection subscribes to domain events and builds/updates optimized read models (e.g., a denormalized table or in-memory map)."}
+    ]},
+    {name:"Part III — Multiple Choice",pts:10,type:"mc",questions:[
+      {q:"What is the main purpose of the Anti-Corruption Layer (ACL) in DDD?",opts:["To encrypt data between microservices","To translate between different domain models and protect the internal model","To manage database transactions across aggregates","To replace the API Gateway in microservices"],ans:1,exp:"ACL translates between an external model (e.g., legacy system) and your domain model, preventing corruption of your domain by foreign concepts."},
+      {q:"Which Axon annotation marks a method in a Saga to handle events?",opts:["@CommandHandler","@SagaEventHandler","@EventSourcingHandler","@QueryHandler"],ans:1,exp:"@SagaEventHandler marks a method inside a Saga class that handles a specific event type. It can include associationProperty for correlation."},
+      {q:"In Liquibase, which command applies all pending changesets to the database?",opts:["liquibase rollback","liquibase update","liquibase validate","liquibase diff"],ans:1,exp:"liquibase update applies all pending changesets (those not yet in DATABASECHANGELOG) to the target database in order."},
+      {q:"Which best describes 'Eventual Consistency' in EDA?",opts:["All nodes have identical data at every instant","The system will become consistent after a period of time following an event","Only one service can write to a database at a time","Transactions must be synchronously committed before events are published"],ans:1,exp:"Eventual Consistency means that, given no new updates, all replicas will eventually converge to the same value — consistency is asynchronous."},
+      {q:"In CQRS, which component routes commands to the correct handler?",opts:["Event Bus","Query Bus","Command Bus","Projection"],ans:2,exp:"The Command Bus receives a command and routes it to the single registered CommandHandler for that command type."},
+      {q:"What does the @ProcessingGroup annotation define in Axon?",opts:["A group of aggregates sharing the same event store","A named group of event handlers that process events together","A batch of commands to be executed atomically","A cluster of Saga instances"],ans:1,exp:"@ProcessingGroup groups event handlers that share the same event processor, controlling their threading and error handling."},
+      {q:"Which of the following is a Driven (Secondary) Adapter in Hexagonal Architecture?",opts:["REST Controller","CLI Command Handler","JPA Repository Implementation","GraphQL Resolver"],ans:2,exp:"A JPA Repository implementation is a Driven Adapter — it implements an output port to interact with the database on behalf of the application."},
+      {q:"Which Micro-Frontend integration style packages each app as a separate npm package merged at build time?",opts:["Runtime integration via iFrame","Build-time integration via npm packages","Module Federation at runtime","Server-side composition via Edge"],ans:1,exp:"Build-time npm integration bundles each MFE as an npm package. Simple but requires redeployment of the host when any team updates."},
+      {q:"In DDD, a Repository is responsible for:",opts:["Handling domain events and publishing them","Storing and retrieving Aggregates from persistence","Managing bounded context boundaries","Defining the ubiquitous language"],ans:1,exp:"A Repository provides collection-like access to aggregates — loading them from and saving them to persistence, hiding infrastructure details."},
+      {q:"What is a Snapshot in Event Sourcing?",opts:["A copy of the event store for backup","A stored point-in-time state to speed up aggregate loading","A read model generated from projections","A command that restores a previous state"],ans:1,exp:"A Snapshot captures the aggregate's state at a specific event version. On next load, Axon uses the snapshot + only newer events, improving performance."},
+      {q:"In Hexagonal Architecture, the term 'Port' refers to:",opts:["A network TCP/IP port","An interface defining how the application interacts with the outside world","A specific adapter implementation","A messaging queue endpoint"],ans:1,exp:"A Port is an interface (contract) — Input Ports define use cases the app offers; Output Ports define what the app needs from external systems."},
+      {q:"Which is NOT a benefit of CQRS?",opts:["Independent scaling of read and write sides","Simplified code by eliminating all queries","Optimized read models for specific use cases","Clear separation of concerns"],ans:1,exp:"CQRS actually adds complexity (two models, eventual consistency). It doesn't eliminate queries — it separates them into an optimized read side."},
+      {q:"In Micro-Frontends, how do independent apps typically communicate?",opts:["By sharing a global Redux store","Through Custom Events, a shared event bus, or URL state","By importing each other's internal components","Through a central database polling mechanism"],ans:1,exp:"MFEs communicate via Custom Events (browser), a shared event bus, or URL/query parameters — avoiding tight coupling."},
+      {q:"Which Liquibase feature allows you to define how to UNDO a changeset?",opts:["preconditions","contexts","rollback tag","labels"],ans:2,exp:"The rollback tag inside a changeset defines the SQL or operations to reverse that changeset when liquibase rollback is executed."},
+      {q:"In Axon Framework, what is the EventStore used for?",opts:["Storing command objects for retry","Persisting all domain events for aggregate reconstruction","Caching query results for the read model","Storing Saga state between steps"],ans:1,exp:"The EventStore is the append-only store for all domain events. Axon loads aggregates by replaying their events from the EventStore."},
+      {q:"Which DDD concept ensures business invariants are consistent within a transaction boundary?",opts:["Domain Service","Value Object","Aggregate Root","Domain Event"],ans:2,exp:"The Aggregate Root enforces all consistency rules within the aggregate boundary. All changes go through the root to enforce invariants."},
+      {q:"Which describes the 'Outbox Pattern' in EDA?",opts:["Stores events in a DB table before publishing to avoid dual-write issues","Removes old events from the event store","A technique for compressing the event log","A query pattern for reading the latest projection"],ans:0,exp:"The Outbox Pattern atomically writes both the business data and the event to the same DB (in an outbox table), then a poller publishes to the broker."},
+      {q:"In Axon, what does AggregateLifecycle.apply() do?",opts:["Persists the aggregate to the database directly","Registers and publishes a domain event on the aggregate","Sends a command to another aggregate","Queries the read model"],ans:1,exp:"AggregateLifecycle.apply(event) registers a new event, stores it in the EventStore, and triggers the @EventSourcingHandler to update state."},
+      {q:"Which is a key principle of Event-Driven Architecture?",opts:["Services call each other synchronously via REST","Services communicate through events, creating loose coupling","A single event bus owns all business logic","All services share a single event schema"],ans:1,exp:"EDA's core principle is loose coupling — producers publish events without knowing consumers. Services evolve independently."},
+      {q:"What is the main benefit of Ubiquitous Language in DDD?",opts:["It standardizes the programming language","Developers and domain experts share the same terminology","It eliminates the need for documentation","It enforces a single bounded context"],ans:1,exp:"Ubiquitous Language creates a shared vocabulary used consistently in code, conversations, and documentation — reducing translation errors."}
+    ]},
+    {name:"Part IV — Q&A",pts:20,type:"qa",questions:[
+      {q:"What is Hexagonal Architecture (Ports & Adapters)? Explain what Ports and Adapters are, and describe the main benefits.",ans:"Hexagonal Architecture places business logic at the center, surrounded by ports and adapters.\n\nPorts: Interfaces defining interaction contracts.\n- Input Ports: Define use cases (e.g., PlaceOrderUseCase interface)\n- Output Ports: Define what the app needs (e.g., OrderRepository interface)\n\nAdapters: Concrete implementations.\n- Driving (Primary): Initiate interaction (REST controller, CLI, tests)\n- Driven (Secondary): Called by the app (JPA repo, Kafka producer, email service)\n\nBenefits: Business logic is framework-independent, fully testable in isolation, adapters can be swapped, clear separation of concerns."},
+      {q:"What is Liquibase? Explain how it manages database schema changes and describe THREE benefits of using it in a team environment.",ans:"Liquibase is an open-source database schema migration tool. It manages schema changes through changelog files that define ordered changesets.\n\nHow it works:\n1. Developer writes a changeset (XML/YAML/SQL) with a unique id+author\n2. liquibase update applies all pending changesets\n3. Applied changesets are recorded in DATABASECHANGELOG table\n4. Next run skips already-applied changesets\n\nBenefits:\n1. Version control for schema — changes tracked in source control alongside code\n2. Team coordination — changelog table tracks what was applied and by whom\n3. CI/CD integration — automatic, repeatable schema migrations on every deployment\n4. Rollback support — rollback tags enable safe undo"},
+      {q:"Explain the difference between a Command and an Event in CQRS/Event Sourcing. Give one real-world example of each.",ans:"Command: An imperative message requesting a state change. It can succeed or fail. Targets one aggregate.\n- Example: PlaceOrderCommand(orderId, customerId, items)\n- Commands are present tense: 'Do this!'\n- Named: PlaceOrder, CancelOrder, DepositMoney\n\nEvent: An immutable fact recording something that already happened. Cannot be rejected.\n- Example: OrderPlacedEvent(orderId, customerId, totalAmount, timestamp)\n- Events are past tense, factual: 'This happened.'\n- Named: OrderPlaced, OrderCancelled, MoneyDeposited\n\nImportance: Commands enforce business rules; Events are trusted facts used to update state, projections, and trigger downstream actions."},
+      {q:"What is a Saga in EDA and Axon? Describe when to use it and provide a real-world example.",ans:"A Saga manages long-running, multi-step business processes that span multiple aggregates or services.\n\nAxon implementation:\n- @Saga annotation on the class\n- @StartSaga + @SagaEventHandler to begin\n- @SagaEventHandler for each subsequent step\n- @EndSaga to complete\n- associationProperty links the saga to a specific aggregate ID\n\nReal-world example — E-commerce Order Fulfillment Saga:\n1. OrderPlacedEvent → Saga starts → dispatches ReserveInventoryCommand\n2. InventoryReservedEvent → dispatches ProcessPaymentCommand\n3. PaymentProcessedEvent → dispatches ShipOrderCommand\n4. OrderShippedEvent → Saga ends\nOn failure: compensation commands (CancelReservationCommand, RefundPaymentCommand)"}
+    ]},
+    {name:"Part V — Exercise (Axon)",pts:20,type:"exercise",questions:[
+      {q:"Task 1 (4 pts): Define OpenAccountCommand(accountId, owner, initialBalance) and AccountOpenedEvent with the same fields.",ans:`@Data
+public class OpenAccountCommand {
+    @TargetAggregateIdentifier
+    private final String accountId;
+    private final String owner;
+    private final Double initialBalance;
+}
+
+@Data
+public class AccountOpenedEvent {
+    private final String accountId;
+    private final String owner;
+    private final Double initialBalance;
+}`},
+      {q:"Task 2 (7 pts): Implement BankAccountAggregate with @CommandHandler for OpenAccountCommand, @EventSourcingHandler, @CommandHandler for DepositMoneyCommand, and @EventSourcingHandler for MoneyDepositedEvent.",ans:`@Aggregate
+public class BankAccountAggregate {
+    @AggregateIdentifier
+    private String accountId;
+    private String owner;
+    private Double balance;
+
+    @CommandHandler
+    public BankAccountAggregate(OpenAccountCommand cmd) {
+        AggregateLifecycle.apply(new AccountOpenedEvent(
+            cmd.getAccountId(), cmd.getOwner(), cmd.getInitialBalance()));
+    }
+
+    @EventSourcingHandler
+    public void on(AccountOpenedEvent event) {
+        this.accountId = event.getAccountId();
+        this.owner = event.getOwner();
+        this.balance = event.getInitialBalance();
+    }
+
+    @CommandHandler
+    public void handle(DepositMoneyCommand cmd) {
+        if (cmd.getAmount() <= 0)
+            throw new IllegalArgumentException("Amount must be positive");
+        AggregateLifecycle.apply(
+            new MoneyDepositedEvent(accountId, cmd.getAmount()));
+    }
+
+    @EventSourcingHandler
+    public void on(MoneyDepositedEvent event) {
+        this.balance += event.getAmount();
+    }
+
+    protected BankAccountAggregate() {}
+}`},
+      {q:"Task 3 (5 pts): Define OpenAccountUseCase interface and implement OpenAccountService using CommandGateway.",ans:`// Input Port Interface
+public interface OpenAccountUseCase {
+    String openAccount(OpenAccountCommand command);
+}
+
+// Use Case Implementation
+@Service
+@RequiredArgsConstructor
+public class OpenAccountService implements OpenAccountUseCase {
+    private final CommandGateway commandGateway;
+
+    @Override
+    public String openAccount(OpenAccountCommand command) {
+        return commandGateway.sendAndWait(command);
+    }
+}`},
+      {q:"Task 4 (4 pts): Create BankAccountController with POST /accounts endpoint that generates UUID and calls OpenAccountUseCase.",ans:`@RestController
+@RequestMapping("/accounts")
+@RequiredArgsConstructor
+public class BankAccountController {
+    private final OpenAccountUseCase openAccountUseCase;
+
+    @PostMapping
+    public ResponseEntity<String> openAccount(
+            @RequestBody OpenAccountRequest req) {
+        String accountId = UUID.randomUUID().toString();
+        openAccountUseCase.openAccount(new OpenAccountCommand(
+            accountId, req.getOwner(), req.getInitialBalance()));
+        return ResponseEntity.ok(accountId);
+    }
+}
+
+@Data class OpenAccountRequest {
+    private String owner;
+    private Double initialBalance;
+}`}
+    ]}
+  ]
+},
+{
+  id:3,title:"Paper 3",color:"#2e7d32",bg:"#f0fdf4",
+  desc:"Expert level: Ubiquitous Language, Strangler Fig, Idempotency, Context Maps. Inventory Management exercise.",
+  sections:[
+    {name:"Part I — True / False",pts:5,type:"tf",questions:[
+      {q:"In DDD, a Value Object should be treated as immutable — once created, it cannot be changed.",ans:"T",exp:"True. Value Objects are immutable by design. To 'change' a Value Object, you create a new instance with the new values."},
+      {q:"In Axon Framework, an @EventSourcingHandler is responsible for sending commands to other aggregates.",ans:"F",exp:"False. @EventSourcingHandler only updates the aggregate's own state from an event. Commands to others are sent from Sagas or services."},
+      {q:"Liquibase preconditions can conditionally execute a changeset based on the current state of the database.",ans:"T",exp:"True. preconditions check conditions (table exists, column exists, etc.) before executing a changeset, with configurable onFail/onError behavior."},
+      {q:"In Module Federation, the host application is called the 'Remote' and the shared app is the 'Container'.",ans:"F",exp:"False. Terminology is reversed: the HOST (Container) is the shell that loads other apps. The REMOTE is the micro-frontend that exposes modules."},
+      {q:"Event-Driven Architecture supports both synchronous and asynchronous communication between services.",ans:"T",exp:"True. While EDA is primarily asynchronous, request-reply patterns in EDA can simulate synchronous behavior using correlation IDs."}
+    ]},
+    {name:"Part II — Fill in the Blanks",pts:10,type:"fill",questions:[
+      {q:"The ________ in DDD is the shared vocabulary and language used by both developers and domain experts.",ans:"Ubiquitous Language",exp:"Ubiquitous Language is a shared, precise vocabulary developed collaboratively by developers and domain experts, used consistently in code and conversation."},
+      {q:"In Axon, the ________ gateway is used to send queries to registered query handlers.",ans:"QueryGateway",exp:"The QueryGateway in Axon dispatches queries to @QueryHandler methods. It supports point-to-point, scatter-gather, and subscription queries."},
+      {q:"A ________ in Liquibase groups multiple changesets that can be selectively applied based on the deployment environment.",ans:"context",exp:"Liquibase contexts allow selective changeset execution — e.g., some changesets only run in 'test' or 'production' contexts."},
+      {q:"In Hexagonal Architecture, the application's core business logic lives in the ________ layer.",ans:"Domain",exp:"The Domain layer is the core — it contains entities, value objects, aggregates, domain events, and business rules. Zero external dependencies."},
+      {q:"The design pattern where a service publishes an event after committing to its local database to ensure reliability is the ________ Pattern.",ans:"Outbox",exp:"The Outbox Pattern writes the event to an outbox table in the same DB transaction as the business data, then a separate poller publishes it to the broker."},
+      {q:"In Micro-Frontend, the app that acts as the shell and loads other micro-frontends at runtime is called the ________.",ans:"Shell / Host Application",exp:"The Shell (Host/Container) is the main app that composes multiple micro-frontends. In Module Federation, it's the 'host' that consumes 'remotes'."},
+      {q:"In DDD, a ________ is a stateless domain object that encapsulates business logic that doesn't fit within a single entity.",ans:"Domain Service",exp:"A Domain Service contains stateless business logic that spans multiple aggregates or entities, containing pure domain logic."},
+      {q:"Axon's ________ is responsible for routing events to the correct EventHandler or EventSourcingHandler.",ans:"Event Bus",exp:"The EventBus receives published events and routes them to all registered handlers — @EventSourcingHandler (aggregate) and @EventHandler (projections/sagas)."},
+      {q:"In CQRS, the ________ is a pre-computed, optimized data structure built from events for fast querying.",ans:"Read Model / Projection",exp:"The Read Model (Projection) is built by processing events and is optimized for query performance — often denormalized and specific to UI needs."},
+      {q:"The Liquibase command that generates a SQL script of pending changes WITHOUT applying them is ________.",ans:"liquibase updateSQL",exp:"liquibase updateSQL generates the SQL that would be executed by liquibase update, without actually running it — useful for review and audit."}
+    ]},
+    {name:"Part III — Multiple Choice",pts:10,type:"mc",questions:[
+      {q:"What is the 'Strangler Fig Pattern' commonly used for?",opts:["Incrementally replacing a monolithic system with new services","To strangle event queues that are backed up","To limit the number of micro-frontends in production","To compress events in an event store"],ans:0,exp:"The Strangler Fig Pattern (Martin Fowler) incrementally replaces a monolith by routing specific functionality to new services until the old system can be retired."},
+      {q:"In Axon Framework, what is an 'Event Bus' responsible for?",opts:["Routing commands to command handlers","Distributing published events to all registered event handlers","Storing aggregates in the event store","Generating read models from projections"],ans:1,exp:"The EventBus distributes events to all registered handlers — @EventSourcingHandler for aggregates and @EventHandler for projections/sagas."},
+      {q:"Which best describes a 'Bounded Context' in DDD?",opts:["A physical boundary around a microservice's database","An explicit boundary within which a domain model is defined and applicable","A security perimeter around the application","A code module boundary enforced by the compiler"],ans:1,exp:"A Bounded Context is a logical boundary where concepts, language, and models are consistent. Different contexts may use the same word differently."},
+      {q:"In Liquibase, what is the purpose of the 'preconditions' tag?",opts:["To define rollback steps","To conditionally run a changeset only if certain database conditions are met","To describe the author of a changeset","To specify which environments a changeset applies to"],ans:1,exp:"preconditions checks conditions (tableExists, columnExists, sqlCheck, etc.) before a changeset. If they fail, you can skip, warn, or abort."},
+      {q:"Which is TRUE about Aggregates in DDD?",opts:["An aggregate can span multiple bounded contexts","External code can modify any entity within an aggregate directly","All changes to entities within an aggregate must go through the Aggregate Root","An aggregate must always consist of more than one entity"],ans:2,exp:"The Aggregate Root is the only entry point. External code cannot reach in to modify child entities directly — all changes go through the root."},
+      {q:"Which Micro-Frontend integration approach has the HIGHEST isolation but worst shared-resource performance?",opts:["Module Federation","Build-time npm integration","iFrame-based integration","Web Components integration"],ans:2,exp:"iFrames provide maximum isolation (separate browsing context, no DOM sharing) but are terrible for shared resources, communication, styling, and performance."},
+      {q:"In Event Sourcing, what is a 'Projection'?",opts:["A forecast of future system events","A read model built by processing events to answer specific queries","A database view on the write side","A snapshot of the aggregate at a specific version"],ans:1,exp:"A Projection processes events in sequence to build a queryable read model. Multiple projections can be built from the same events for different needs."},
+      {q:"What annotation in Axon marks the START of a Saga?",opts:["@StartSaga alone","@SagaOrchestrator","@StartSaga + @SagaEventHandler with associationProperty","@SagaCommandHandler"],ans:2,exp:"You use @StartSaga together with @SagaEventHandler on the method that initiates the saga. The associationProperty links it to a specific aggregate instance."},
+      {q:"Which describes the 'Compensating Transaction' pattern?",opts:["A transaction that commits changes across multiple databases atomically","A reverse operation that undoes a previously completed step when a distributed process fails","A query that retrieves compensation data from the read model","A command that triggers a new aggregate creation"],ans:1,exp:"A Compensating Transaction reverses the effect of a previously committed step — used in sagas when a later step fails (e.g., CancelReservationCommand)."},
+      {q:"In Hexagonal Architecture, which layer is allowed to depend on all other layers?",opts:["Domain Layer","Application Layer","Infrastructure/Adapter Layer","Port Interface Layer"],ans:2,exp:"The Infrastructure/Adapter Layer can depend on Domain and Application layers, but NOT vice versa. Domain is innermost and depends on nothing."},
+      {q:"What is the 'Two Generals Problem' related to in distributed systems?",opts:["Handling two competing command handlers","The impossibility of guaranteeing exactly-once delivery over an unreliable network","Managing two event buses in an Axon cluster","Coordinating two sagas for a single business process"],ans:1,exp:"The Two Generals Problem proves you cannot guarantee exactly-once delivery over an unreliable network. This motivates at-least-once delivery + idempotent consumers."},
+      {q:"Which is the CORRECT execution order in Axon's CQRS flow?",opts:["Event → Command → Aggregate → Projection","Command → CommandBus → Aggregate → Event → EventBus → Projection","Query → Projection → EventBus → Aggregate","Command → Projection → Event → Aggregate"],ans:1,exp:"Correct: Command → CommandBus routes to → Aggregate handles → applies Event → EventStore saves → EventBus distributes → Projection @EventHandler updates."},
+      {q:"In DDD, when two Bounded Contexts need to communicate, what is recommended?",opts:["Directly import each other's domain models","Use a shared kernel or define a Context Map with ACL/translation","Share a single global database","Merge them into one Bounded Context"],ans:1,exp:"A Context Map defines the relationship. An ACL translates between models. A Shared Kernel shares a subset — preventing tight coupling between contexts."},
+      {q:"Which Liquibase feature lets you tag a specific version for targeted rollback?",opts:["preconditions","contexts","tag","labels"],ans:2,exp:"liquibase tag marks the current database state. Later, liquibase rollback rolls back all changesets applied after that tag."},
+      {q:"In Micro-Frontend, what is 'Shell Application'?",opts:["A backend service managing micro-frontend routing","The host container that loads and composes multiple micro-frontends at runtime","A CI/CD pipeline that packages all micro-frontends together","A shared component library used by all teams"],ans:1,exp:"The Shell Application is the outer container/host that loads micro-frontends, handles routing, and provides shared infrastructure (auth, design system)."},
+      {q:"In Axon, what happens when AggregateLifecycle.apply(event) is called?",opts:["The event is sent directly to an external message broker","The event is stored and @EventSourcingHandler is invoked to update state","The command is retried on failure","The saga is triggered automatically"],ans:1,exp:"AggregateLifecycle.apply() does two things: (1) stores the event in the EventStore (2) immediately calls @EventSourcingHandler to update in-memory state."},
+      {q:"Which pattern ensures an operation is safe to retry without causing duplicate effects?",opts:["Compensating Transaction","Dead Letter Queue","Idempotency / Idempotent Consumer","Event Replay"],ans:2,exp:"Idempotency means applying the same operation multiple times has the same effect as once. Essential for reliable event processing with at-least-once delivery."},
+      {q:"What is the main benefit of using a 'Read Model' in CQRS?",opts:["It ensures commands are executed faster","It provides denormalized, query-optimized views without impacting the write side","It removes the need for a database on the write side","It guarantees strong consistency across all services"],ans:1,exp:"The Read Model is purpose-built for querying — denormalized, pre-joined, and optimized. It evolves independently from the write model."},
+      {q:"In Hexagonal Architecture, which is an example of an 'Input Port'?",opts:["JPA Repository","Email Service Interface","Use Case Interface (e.g., PlaceOrderUseCase)","Kafka Consumer Adapter"],ans:2,exp:"An Input Port (Driving Port) is a use case interface like PlaceOrderUseCase that defines what the application can do. REST controllers call it through adapters."},
+      {q:"Which is a valid way to share state between Micro-Frontend apps?",opts:["Directly accessing each other's internal Redux stores","Using a shared event bus, URL parameters, or browser storage","Sharing the same React component tree","Connecting to each other's internal APIs"],ans:1,exp:"MFEs communicate via Custom Events, a shared event bus, URL parameters, or Web Storage — all loose-coupling mechanisms avoiding direct imports."}
+    ]},
+    {name:"Part IV — Q&A",pts:20,type:"qa",questions:[
+      {q:"What is DDD? Explain Entity, Value Object, Aggregate, and Repository. State the benefit of organizing code around the domain model.",ans:"DDD (Domain-Driven Design) aligns software design with business domain complexity through shared language and strategic patterns.\n\nEntity: Object with a unique identity (ID) that persists over time. Example: Order (orderId=123) remains the same Order even if items change.\n\nValue Object: Immutable, no identity — defined entirely by its attributes. Example: Money(100, USD). Two with same values are equal.\n\nAggregate: Cluster of Entities and Value Objects with one Aggregate Root. Enforces consistency invariants within a transaction boundary.\n\nRepository: Provides collection-like access to aggregates. Hides persistence details. Example: OrderRepository.findById()\n\nBenefit: Code reflects the business reality — ubiquitous language is encoded in classes and methods, reducing translation overhead between dev and business teams."},
+      {q:"Explain Event Sourcing. How does it differ from CRUD? Describe THREE benefits in a production system.",ans:"Event Sourcing stores every state change as an immutable event rather than overwriting the current state.\n\nTraditional CRUD:\n- UPDATE orders SET status='shipped' WHERE id=123\n- Previous state is lost forever\n\nEvent Sourcing:\n- Store: OrderPlacedEvent, PaymentProcessedEvent, OrderShippedEvent\n- Current state = replay all events — history is permanent\n\n3 Benefits:\n1. Full Audit Trail: Every state change recorded with who, what, when — invaluable for compliance and debugging.\n2. Time-Travel Debugging: Replay events up to any point to reproduce bugs or audit past state — impossible with CRUD.\n3. New Projections from Old Data: Add a new query view and replay all historical events to populate it — no data migration needed."},
+      {q:"What is Liquibase? Describe the complete lifecycle of a changeset and explain THREE benefits in a CI/CD pipeline.",ans:"Liquibase is an open-source, database-independent schema migration tool.\n\nChangeset Lifecycle:\n1. Author writes a changeset in XML/YAML/SQL with unique id+author+file\n2. Developer runs liquibase update locally — changeset applied, recorded in DATABASECHANGELOG\n3. Code is merged — CI/CD pipeline runs liquibase update on staging/production\n4. Already-applied changesets are skipped (checksum verified)\n5. If needed: liquibase rollback undoes changes using rollback tags\n\n3 CI/CD Benefits:\n1. Automated, Repeatable Migrations: Schema changes deploy automatically — no manual SQL scripts, no human error.\n2. Environment Parity: The exact same changesets run on dev, staging, and production — preventing drift.\n3. Rollback Safety: Tagged deployments enable one-command rollback of both app and schema simultaneously."},
+      {q:"What are Micro-Frontends? Compare TWO integration approaches. When would you choose one over the other?",ans:"Micro-Frontends decompose a monolithic frontend into smaller, independently deployable pieces. Each piece is owned by one team end-to-end.\n\nApproach 1 — Module Federation (Webpack 5):\n- Remote apps expose modules; Host loads them at runtime\n- Pros: Best performance, shared dependencies (React loaded once), framework flexibility\n- Cons: Requires Webpack 5, build config complexity\n- Use when: Teams use similar frameworks, need best performance\n\nApproach 2 — iFrame:\n- Each MFE runs in a completely isolated iFrame\n- Pros: Maximum isolation, any technology, no CSS/JS conflicts\n- Cons: Poor performance, layout inflexibility, communication via postMessage only\n- Use when: Extreme security isolation required, incompatible tech stacks\n\nApproach 3 — Web Components:\n- Framework-agnostic Custom Elements\n- Use when: Teams use different frameworks"}
+    ]},
+    {name:"Part V — Exercise (Axon)",pts:20,type:"exercise",questions:[
+      {q:"Task 1 (4 pts): Define RegisterProductCommand, ProductRegisteredEvent, UpdateStockCommand, StockUpdatedEvent, and FindProductQuery.",ans:`@Data public class RegisterProductCommand {
+    @TargetAggregateIdentifier
+    private final String productId;
+    private final String name;
+    private final int stock;
+}
+@Data public class ProductRegisteredEvent {
+    private final String productId;
+    private final String name;
+    private final int stock;
+}
+@Data public class UpdateStockCommand {
+    @TargetAggregateIdentifier
+    private final String productId;
+    private final int quantity;
+}
+@Data public class StockUpdatedEvent {
+    private final String productId;
+    private final int quantity;
+}
+@Data public class FindProductQuery {
+    private final String productId;
+}`},
+      {q:"Task 2 (8 pts): Implement ProductAggregate with stock validation — stock cannot go below 0.",ans:`@Aggregate
+public class ProductAggregate {
+    @AggregateIdentifier
+    private String productId;
+    private String name;
+    private int stock;
+
+    @CommandHandler
+    public ProductAggregate(RegisterProductCommand cmd) {
+        AggregateLifecycle.apply(new ProductRegisteredEvent(
+            cmd.getProductId(), cmd.getName(), cmd.getStock()));
+    }
+
+    @EventSourcingHandler
+    public void on(ProductRegisteredEvent event) {
+        this.productId = event.getProductId();
+        this.name = event.getName();
+        this.stock = event.getStock();
+    }
+
+    @CommandHandler
+    public void handle(UpdateStockCommand cmd) {
+        int newStock = this.stock + cmd.getQuantity();
+        if (newStock < 0) {
+            throw new IllegalStateException(
+                "Insufficient stock. Current: " + this.stock);
+        }
+        AggregateLifecycle.apply(
+            new StockUpdatedEvent(productId, cmd.getQuantity()));
+    }
+
+    @EventSourcingHandler
+    public void on(StockUpdatedEvent event) {
+        this.stock += event.getQuantity();
+    }
+
+    protected ProductAggregate() {}
+}`},
+      {q:"Task 3 (5 pts): Create ProductProjection with @EventHandler for both events and @QueryHandler for FindProductQuery.",ans:`@Component
+@ProcessingGroup("product-projection")
+public class ProductProjection {
+    private final Map<String, ProductView> products = new HashMap<>();
+
+    @EventHandler
+    public void on(ProductRegisteredEvent event) {
+        products.put(event.getProductId(), new ProductView(
+            event.getProductId(), event.getName(), event.getStock()));
+    }
+
+    @EventHandler
+    public void on(StockUpdatedEvent event) {
+        ProductView view = products.get(event.getProductId());
+        if (view != null) view.setStock(view.getStock() + event.getQuantity());
+    }
+
+    @QueryHandler
+    public ProductView handle(FindProductQuery query) {
+        return products.get(query.getProductId());
+    }
+}
+
+@Data @AllArgsConstructor
+public class ProductView {
+    private String productId;
+    private String name;
+    private int stock;
+}`},
+      {q:"Task 4 (3 pts): If the ProductProjection's map loses data on server restart, how would Axon recover the data? Explain the concept.",ans:"Recovery via Event Replay:\n\nAxon automatically recovers projections through Tracking Event Processors:\n1. Axon checks the last processed event token (stored in TokenStore)\n2. If no token exists (cold start), it replays ALL events from the EventStore from the beginning\n3. The @EventHandler methods process each historical event in order\n4. The Map (or database) is rebuilt to its current state\n\nIn production, use a JPA repository / database table for the projection instead of in-memory Map. The TokenStore tracks progress, so restart only replays from the last checkpoint.\n\nAxon also supports resetAndReplay() to deliberately wipe and rebuild a projection — useful when adding new projection fields.\n\nThis is the core power of Event Sourcing: the EventStore is the source of truth, and any derived view can be rebuilt at any time."}
+    ]}
+  ]
+}
+];
+
+let selectedId=null, answers={}, timerInt=null, secsLeft=9000, paper=null;
+
+function init(){
+  const g=document.getElementById('paper-grid');
+  PAPERS.forEach(p=>{
+    const c=document.createElement('div');
+    c.className='paper-card'; c.id='pc-'+p.id; c.onclick=()=>selectPaper(p.id);
+    c.innerHTML=`<div class="check-icon">&#10003;</div>
+      <div class="num-badge" style="background:${p.bg};color:${p.color}">${p.id}</div>
+      <h3>${p.title}</h3><p>${p.desc}</p>
+      <div class="chips">
+        <span class="chip" style="background:${p.bg};color:${p.color}">5pts T/F</span>
+        <span class="chip" style="background:${p.bg};color:${p.color}">10pts Fill</span>
+        <span class="chip" style="background:${p.bg};color:${p.color}">10pts MCQ</span>
+        <span class="chip" style="background:${p.bg};color:${p.color}">20pts Q&A</span>
+        <span class="chip" style="background:${p.bg};color:${p.color}">20pts Code</span>
+      </div>`;
+    g.appendChild(c);
+  });
+}
+
+function selectPaper(id){
+  selectedId=id;
+  PAPERS.forEach(p=>document.getElementById('pc-'+p.id).classList.toggle('selected',p.id===id));
+  const b=document.getElementById('start-btn');
+  b.disabled=false; b.textContent='▶ Start Paper '+id;
+}
+
+function startExam(){
+  paper=PAPERS.find(p=>p.id===selectedId);
+  answers={}; secsLeft=9000;
+  document.getElementById('landing').style.display='none';
+  document.getElementById('exam-view').style.display='block';
+  document.getElementById('exam-hdr-title').textContent=paper.title+' — Software Architecture Exam';
+  renderQs(); startTimer();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderQs(){
+  const w=document.getElementById('q-wrap'); w.innerHTML='';
+  let n=0;
+  paper.sections.forEach(sec=>{
+    const sh=document.createElement('div'); sh.className='section-header';
+    sh.innerHTML=`<h2>${sec.name}</h2><span class="pts">${sec.pts} points</span>`;
+    w.appendChild(sh);
+    sec.questions.forEach((q,qi)=>{
+      n++; const key=sec.name+'||'+qi;
+      const b=document.createElement('div'); b.className='q-block'; b.id='qb-'+key.replace(/[^a-z0-9]/gi,'_');
+      let html=`<div class="q-num">Question ${n}</div><div class="q-text">${q.q}</div>`;
+      if(sec.type==='tf'){
+        html+=`<div class="tf-row">
+          <button class="tf-btn" id="tf_T_${n}" onclick="setTF('${key}','T',${n})">&#10003; True</button>
+          <button class="tf-btn" id="tf_F_${n}" onclick="setTF('${key}','F',${n})">&#10007; False</button>
+        </div>`;
+      } else if(sec.type==='fill'){
+        html+=`<input class="fill-inp" placeholder="Your answer..." oninput="setA('${key}',this.value,'${b.id}')">`;
+      } else if(sec.type==='mc'){
+        html+=q.opts.map((o,i)=>`<div class="mc-opt" id="mc_${n}_${i}" onclick="setMC('${key}',${i},${n},${q.opts.length},'${b.id}')">
+          <div class="mc-ltr">${'ABCD'[i]}</div><div class="mc-text">${o}</div></div>`).join('');
+      } else if(sec.type==='qa'){
+        html+=`<div class="task-note">&#128221; Write a detailed answer. Self-graded — model answer shown after submission.</div>
+          <textarea class="qa-area" placeholder="Write your answer here..." oninput="setA('${key}',this.value,'${b.id}')"></textarea>`;
+      } else {
+        html+=`<div class="task-note">&#128187; Write Java code using Axon Framework. Model solution shown after submission.</div>
+          <textarea class="code-area" placeholder="// Write your code here..." oninput="setA('${key}',this.value,'${b.id}')"></textarea>`;
+      }
+      b.innerHTML=html; w.appendChild(b);
+    });
+  });
+  updateProg();
+}
+
+function setTF(key,val,n){
+  answers[key]=val;
+  ['T','F'].forEach(v=>{
+    const el=document.getElementById('tf_'+v+'_'+n);
+    if(el){ el.className='tf-btn'+(v===val?' tf-sel-'+v:''); }
+  });
+  updateProg();
+}
+function setMC(key,idx,n,len,bid){
+  answers[key]=idx;
+  for(let i=0;i<len;i++){
+    const el=document.getElementById('mc_'+n+'_'+i);
+    if(el) el.classList.toggle('sel',i===idx);
+  }
+  document.getElementById(bid).classList.add('answered');
+  updateProg();
+}
+function setA(key,val,bid){
+  answers[key]=val;
+  if(val.trim()) document.getElementById(bid).classList.add('answered');
+  updateProg();
+}
+
+function updateProg(){
+  let tot=0,done=0;
+  paper.sections.forEach(sec=>sec.questions.forEach((q,qi)=>{
+    tot++; const k=sec.name+'||'+qi;
+    if(answers[k]!==undefined&&answers[k]!=='') done++;
+  }));
+  const pct=Math.round(done/tot*100);
+  document.getElementById('prog-bar').style.width=pct+'%';
+  document.getElementById('prog-text').textContent=done+'/'+tot+' answered';
+}
+
+function startTimer(){
+  if(timerInt) clearInterval(timerInt);
+  timerInt=setInterval(()=>{
+    secsLeft--;
+    const h=Math.floor(secsLeft/3600), m=Math.floor(secsLeft%3600/60), s=secsLeft%60;
+    const el=document.getElementById('timer');
+    el.textContent=h+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+    el.className='timer-box '+(secsLeft>1800?'timer-ok':secsLeft>600?'timer-warn':'timer-low');
+    if(secsLeft<=0){clearInterval(timerInt);submitExam();}
+  },1000);
+}
+
+function submitExam(){
+  if(timerInt) clearInterval(timerInt);
+  document.getElementById('exam-view').style.display='none';
+  document.getElementById('results-view').style.display='block';
+  calcResults();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function calcResults(){
+  let total=0; const ss={};
+  paper.sections.forEach(sec=>{
+    let sc=0; const ppq=sec.pts/sec.questions.length;
+    sec.questions.forEach((q,qi)=>{
+      const key=sec.name+'||'+qi, gv=answers[key];
+      let ok=false;
+      if(sec.type==='tf') ok=gv===q.ans;
+      else if(sec.type==='mc') ok=gv===q.ans;
+      else if(sec.type==='fill'){
+        ok=gv&&q.ans.toLowerCase().split('/').some(a=>gv.toLowerCase().trim().includes(a.trim().toLowerCase()));
+      } else ok=gv&&gv.trim().length>40;
+      if(ok) sc+=ppq;
+    });
+    ss[sec.name]={sc:Math.round(sc*10)/10,pts:sec.pts};
+    total+=sc;
+  });
+  total=Math.round(total*10)/10;
+  const pct=Math.round(total/65*100);
+
+  let grade,gc,gb,title,msg;
+  if(pct>=90){grade='A+';gc='#166534';gb='#dcfce7';title='Outstanding!';msg='Excellent mastery. You are ready for the exam!'}
+  else if(pct>=80){grade='A';gc='#166534';gb='#dcfce7';title='Excellent Work!';msg='Strong understanding across all topics.'}
+  else if(pct>=70){grade='B';gc='#1e40af';gb='#dbeafe';title='Good Job!';msg='Solid foundation. Review the weaker areas below.'}
+  else if(pct>=60){grade='C';gc='#92400e';gb='#fef3c7';title='Passing';msg='Study the explanations carefully before your exam.'}
+  else{grade='F';gc='#991b1b';gb='#fee2e2';title='Keep Studying';msg='Focus on the answer key and explanations below.'}
+
+  document.getElementById('r-score').textContent=total;
+  const gp=document.getElementById('r-grade');
+  gp.textContent='Grade: '+grade+'  ('+pct+'%)';
+  gp.style.cssText=`background:${gb};color:${gc};border:2px solid ${gc}40;padding:8px 24px;border-radius:24px;font-size:16px;font-weight:800`;
+  document.getElementById('r-title').textContent=title;
+  document.getElementById('r-msg').textContent=msg;
+
+  document.getElementById('r-sec-scores').innerHTML=Object.entries(ss).map(([n,{sc,pts}])=>
+    `<div class="sec-sc"><div class="sec-sc-n">${sc}/${pts}</div><div class="sec-sc-l">${n.replace(/Part [IVX]+ — /,'')}</div></div>`
+  ).join('');
+
+  const al=document.getElementById('ans-list'); al.innerHTML='';
+  paper.sections.forEach(sec=>{
+    const sh=document.createElement('div'); sh.className='ans-sec-title'; sh.textContent=sec.name; al.appendChild(sh);
+    sec.questions.forEach((q,qi)=>{
+      const key=sec.name+'||'+qi, gv=answers[key];
+      const item=document.createElement('div'); item.className='ans-item';
+      let ok=false,given='',correct='';
+      if(sec.type==='tf'){
+        ok=gv===q.ans; given=gv?'Your answer: '+gv:'Not answered'; correct='Correct answer: '+q.ans;
+      } else if(sec.type==='mc'){
+        ok=gv===q.ans;
+        given=gv!==undefined?'Your answer: '+['A','B','C','D'][gv]+'. '+q.opts[gv]:'Not answered';
+        correct='Correct: '+['A','B','C','D'][q.ans]+'. '+q.opts[q.ans];
+      } else if(sec.type==='fill'){
+        ok=gv&&q.ans.toLowerCase().split('/').some(a=>gv.toLowerCase().trim().includes(a.trim().toLowerCase()));
+        given=gv?'Your answer: "'+gv+'"':'Not answered'; correct='Correct answer: '+q.ans;
+      } else {
+        ok=gv&&gv.trim().length>40; given=gv?'Answer submitted':'Not answered';
+      }
+      item.innerHTML=`<div class="ans-q-text">${q.q.length>100?q.q.substring(0,100)+'...':q.q}</div>
+        <div class="${ok?'ans-correct':'ans-wrong'}">${ok?'&#10003; Correct':'&#10007; Incorrect'}</div>
+        ${given?`<div class="ans-given">${given}</div>`:''}
+        ${correct?`<div class="ans-key">${correct}</div>`:''}
+        ${(sec.type==='tf'||sec.type==='mc'||sec.type==='fill')&&q.exp?`<div class="ans-exp"><strong>Explanation:</strong> ${q.exp}</div>`:''}
+        ${(sec.type==='qa'||sec.type==='exercise')?`<div class="ans-full"><strong>Model Answer:</strong>\n${q.ans}</div>`:''}`;
+      al.appendChild(item);
+    });
+  });
+}
+
+function restart(){
+  document.getElementById('results-view').style.display='none';
+  document.getElementById('landing').style.display='block';
+  selectedId=null;
+  PAPERS.forEach(p=>document.getElementById('pc-'+p.id).classList.remove('selected'));
+  const b=document.getElementById('start-btn'); b.disabled=true; b.textContent='▶ Select a paper to begin';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+init();
+</script>
+</body>
+</html>
